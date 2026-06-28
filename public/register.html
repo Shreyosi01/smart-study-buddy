@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register • Smart Study Buddy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+  <div class="flex items-center justify-center min-h-screen">
+    <div class="bg-white w-full max-w-md p-8 rounded-xl shadow-lg border">
+
+      <h2 class="text-3xl font-bold text-center text-green-600 mb-6">
+        Smart Study Buddy
+      </h2>
+
+      <h3 class="text-xl font-semibold text-center mb-6">
+        Create an Account
+      </h3>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="space-y-5">
+
+        <div>
+          <label class="block text-gray-700 font-medium mb-1">Username</label>
+          <input 
+            type="text" 
+            id="username"
+            class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-400 outline-none"
+            placeholder="Choose a username"
+          >
+        </div>
+
+        <div>
+          <label class="block text-gray-700 font-medium mb-1">Password</label>
+          <input 
+            type="password" 
+            id="password"
+            class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-400 outline-none"
+            placeholder="Choose a password"
+          >
+        </div>
+
+        <div>
+          <label class="block text-gray-700 font-medium mb-1">Confirm Password</label>
+          <input 
+            type="password" 
+            id="confirmPassword"
+            class="w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-400 outline-none"
+            placeholder="Re-enter password"
+          >
+        </div>
+
+        <button 
+          type="submit"
+          class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition"
+        >
+          Register
+        </button>
+
+        <p class="text-center text-gray-600">
+          Already have an account? 
+          <a href="login.html" class="text-green-600 font-semibold hover:underline">
+            Login
+          </a>
+        </p>
+      </form>
+
+      <!-- ERROR -->
+      <p id="errorMessage" class="text-red-600 text-center mt-4 font-semibold hidden"></p>
+
+      <!-- SUCCESS -->
+      <p id="successMessage" class="text-green-600 text-center mt-4 font-semibold hidden"></p>
+
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const confirmPassword = document.getElementById("confirmPassword").value.trim();
+      const errorMessage = document.getElementById("errorMessage");
+      const successMessage = document.getElementById("successMessage");
+
+      errorMessage.classList.add("hidden");
+      successMessage.classList.add("hidden");
+
+      if (!username || !password || !confirmPassword) {
+        errorMessage.textContent = "All fields are required!";
+        errorMessage.classList.remove("hidden");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        errorMessage.textContent = "Passwords do not match!";
+        errorMessage.classList.remove("hidden");
+        return;
+      }
+
+      const res = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json();
+
+      if (!data.ok) {
+        errorMessage.textContent = data.error || "Registration failed";
+        errorMessage.classList.remove("hidden");
+        return;
+      }
+
+      successMessage.textContent = "Account created successfully! Redirecting...";
+      successMessage.classList.remove("hidden");
+
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 1500);
+    });
+  </script>
+
+</body>
+</html>
